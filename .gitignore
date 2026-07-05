@@ -1,0 +1,6 @@
+venv/
+.env
+__pycache__/
+rag/chroma_data/
+db/decisions.sqlite
+*.pyc

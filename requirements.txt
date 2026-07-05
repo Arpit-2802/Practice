@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+langgraph
+langchain
+langchain-anthropic
+mcp
+chromadb
+alpaca-py
+yfinance
+ta
+python-dotenv
+pydantic
+sentence-transformers
+sqlalchemy
+httpx
+newsapi-python
