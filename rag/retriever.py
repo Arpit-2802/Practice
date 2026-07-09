@@ -8,32 +8,20 @@ if str(PROJECT_ROOT) not in sys.path:
 try:
     import chromadb
     from chromadb.utils import embedding_functions
-except Exception:  # pragma: no cover - fallback for missing runtime bindings
-    chromadb = None
-    embedding_functions = None
-
-from rag.store import LocalDocumentStore
+except Exception as exc:  # pragma: no cover - surface import issues clearly
+    raise RuntimeError("ChromaDB is required for retrieval") from exc
 
 CHROMA_PATH = PROJECT_ROOT / "rag" / "chroma_data"
 CHROMA_PATH.mkdir(parents=True, exist_ok=True)
 
-if chromadb is not None and embedding_functions is not None:
-    try:
-        chroma_client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-        ef = embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name="all-MiniLM-L6-v2"
-        )
-        collection = chroma_client.get_or_create_collection(
-            name="trading_documents",
-            embedding_function=ef,
-        )
-    except Exception:
-        collection = None
-else:
-    collection = None
-
-if collection is None:
-    collection = LocalDocumentStore(path=str(PROJECT_ROOT / "rag" / "chroma_data" / "documents.json"))
+chroma_client = chromadb.PersistentClient(path=str(CHROMA_PATH))
+ef = embedding_functions.SentenceTransformerEmbeddingFunction(
+    model_name="all-MiniLM-L6-v2"
+)
+collection = chroma_client.get_or_create_collection(
+    name="trading_documents",
+    embedding_function=ef,
+)
 
 
 def retrieve(ticker: str, query: str, k: int = 5) -> list[dict]:
